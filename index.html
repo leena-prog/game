@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Ultra Pro Guess Game</title>
+
+<style>
+
+body{
+font-family:Arial;
+background:linear-gradient(135deg,#1e3c72,#2a5298);
+color:white;
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+margin:0;
+}
+
+.box{
+background:rgba(0,0,0,0.4);
+padding:30px;
+border-radius:15px;
+text-align:center;
+width:380px;
+animation:fadeIn 1s;
+}
+
+@keyframes fadeIn{
+from{opacity:0;transform:scale(0.8)}
+to{opacity:1;transform:scale(1)}
+}
+
+input,select{
+padding:10px;
+margin:10px;
+width:80%;
+font-size:18px;
+border-radius:8px;
+border:none;
+}
+
+button{
+padding:10px 20px;
+margin:5px;
+border:none;
+border-radius:8px;
+background:#00c9a7;
+color:white;
+cursor:pointer;
+}
+
+button:hover{
+background:#00a78e;
+}
+
+.win{color:lightgreen;}
+.lose{color:red;}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="box">
+
+<h1>🎯 Ultra Guess Game</h1>
+
+<select id="level">
+
+<option value="10">Easy (1-10)</option>
+
+<option value="50">Medium (1-50)</option>
+
+<option value="100">Hard (1-100)</option>
+
+</select>
+
+<br>
+
+<input id="guess" type="number">
+
+<br>
+
+<button onclick="check()">Guess</button>
+
+<button onclick="restart()">Restart</button>
+
+<h3 id="result">Start Game</h3>
+
+<p id="score">Score: 100</p>
+
+<p id="attempt">Attempts: 10</p>
+
+<p id="timer">Time: 30</p>
+
+<p id="high">High Score: 0</p>
+
+</div>
+
+<audio id="winSound"
+src="https://www.soundjay.com/buttons/sounds/button-4.mp3"></audio>
+
+<audio id="loseSound"
+src="https://www.soundjay.com/buttons/sounds/button-10.mp3"></audio>
+
+<script>
+
+var guess=document.getElementById("guess");
+
+var result=document.getElementById("result");
+
+var scoreText=document.getElementById("score");
+
+var attemptText=document.getElementById("attempt");
+
+var timerText=document.getElementById("timer");
+
+var highText=document.getElementById("high");
+
+var level=document.getElementById("level");
+
+var winSound=document.getElementById("winSound");
+
+var loseSound=document.getElementById("loseSound");
+
+var max=10;
+
+var random;
+
+var score;
+
+var attempts;
+
+var time;
+
+var timer;
+
+var highScore=localStorage.getItem("high") || 0;
+
+highText.textContent="High Score: "+highScore;
+
+start();
+
+function start(){
+
+max=level.value;
+
+random=Math.floor(Math.random()*max)+1;
+
+score=100;
+
+attempts=10;
+
+time=30;
+
+update();
+
+clearInterval(timer);
+
+timer=setInterval(function(){
+
+time--;
+
+timerText.textContent="Time: "+time;
+
+if(time==0){
+
+gameOver();
+
+}
+
+},1000);
+
+}
+
+function update(){
+
+scoreText.textContent="Score: "+score;
+
+attemptText.textContent="Attempts: "+attempts;
+
+timerText.textContent="Time: "+time;
+
+}
+
+function check(){
+
+var val=Number(guess.value);
+
+if(attempts<=0)return;
+
+attempts--;
+
+if(val==random){
+
+result.textContent="🎉 YOU WIN";
+
+result.className="win";
+
+winSound.play();
+
+if(score>highScore){
+
+localStorage.setItem("high",score);
+
+highText.textContent="High Score: "+score;
+
+}
+
+clearInterval(timer);
+
+}
+
+else{
+
+result.textContent="❌ Wrong";
+
+result.className="lose";
+
+loseSound.play();
+
+score-=10;
+
+}
+
+update();
+
+if(attempts==0){
+
+gameOver();
+
+}
+
+}
+
+function gameOver(){
+
+result.textContent="💀 Game Over Number was "+random;
+
+clearInterval(timer);
+
+}
+
+function restart(){
+
+start();
+
+result.textContent="Game Restarted";
+
+guess.value="";
+
+}
+
+</script>
+
+</body>
+</html>
